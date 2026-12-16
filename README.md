@@ -2,6 +2,20 @@
 
 Open a self-contained `.html` or `.htm` file in an Obsidian desktop tab. Scripts start off. Review the file and approve one version. You can follow section links without running scripts.
 
+[中文使用说明](#中文使用说明) · [Install](#install) · [1.1.0 release](https://github.com/anomot/html-script-preview/releases/tag/1.1.0)
+
+## What's new in 1.1.0
+
+| What you can do | How to use it | Default |
+| --- | --- | --- |
+| Jump to a section | Follow `[Activity](./sections.html#activity)` from a note or `#activity` within the HTML page. | Works with scripts off |
+| Pause updates | Turn off **Refresh on save** in **File settings**. Click **Refresh** when you want the latest copy. | Automatic refresh on |
+| Return to a note | Allow **Open Markdown links** to follow an original link such as `Guide.md#Instructions` in this vault. | Off |
+| Visit a website | Allow **Open HTTPS links in Web viewer**. Clicking an eligible link contacts that website. | Off |
+| Keep approval when only data changes | Turn on **Allow JSON data changes** for trusted embedded JSON. Changes to scripts or markup still require approval. | Off |
+
+**Upgrading from 1.0** keeps existing approvals on this device. No new permissions are granted. [Try the linked note and page](#link-a-note-and-a-page) to see the new settings.
+
 ![Review the vault-relative path before enabling inline scripts](./screenshots/confirm.png)
 
 ## Try it
@@ -61,11 +75,19 @@ The build copies `src/plugin.js` and `src/styles.css` byte for byte to `main.js`
 
 在 Obsidian 桌面版中打开自包含的 HTML 或 HTM 文件。网页脚本默认关闭。查看源码、确认可信后，点击预览上方的「运行脚本」，再选「信任并启用」。关闭开关会撤销授权，并停止这个文件所有已打开标签页里的脚本。
 
-授权保存在本机，按库、完整路径和文件内容区分。默认情况下，改名、移动或内容变化后需要重新确认。关闭脚本也可以从笔记跳到 HTML 分区。试用时，把 [练习笔记](./examples/Guide.md) 和 [练习页](./examples/sections.html) 存在同一目录。
+授权保存在本机，按库、完整路径和文件内容区分。默认情况下，改名、移动或内容变化后需要重新确认。从 1.0 升级会保留原来的脚本授权，新增权限全部默认关闭。
 
-点「文件设置」可以暂停保存后自动刷新，之后点「刷新」手动加载。信任脚本后，还可以分别开启同库笔记和 HTTPS 网页链接。点击原文中的网页链接会让 Obsidian 的内置浏览器访问目标网站。两个权限都默认关闭。
+### 1.1.0 新增功能
 
-含有合规内嵌 JSON 的页面还会显示「允许仅更新 JSON 数据」。只在确定程序和后续数据都可信时开启。该模式禁止行内事件属性。脚本或页面结构变更仍须重新授权。页面需自带脚本和样式。请勿在预览中输入敏感信息。
+把 [练习笔记 Guide.md](./examples/Guide.md) 和 [练习页 sections.html](./examples/sections.html) 放在同一目录，就能试用下面的功能。
+
+1. **跳到指定分区**。在笔记里写下 `[练习](./sections.html#activity)`。点「练习」就能直接跳到 HTML 中 `id="activity"` 的位置。页内目录和返回链接也能用。这些操作都不需要开启脚本。
+2. **暂停和手动刷新**。点「文件设置」，关闭「保存后自动刷新」并保存。文件更新后，点「刷新」再看新内容。暂停期间仍会检查脚本是否变化。
+3. **返回同库笔记**。信任脚本后，单独开启「打开同库笔记」。点击页面原文中的 `Guide.md#Instructions` 可以回到已有笔记的指定小节。插件不会创建缺失的笔记。
+4. **在内置浏览器打开网页**。先启用 Obsidian 的网页浏览器核心插件，再为当前文件开启 HTTPS 链接。点击原文中的链接会访问对应网站。
+5. **只更新 JSON 数据**。符合条件的页面会显示「允许仅更新 JSON 数据」。开启后，试着只改练习页中 `<script type="application/json">` 里的提示文字。数据会更新，脚本和页面结构变化仍需重新授权。
+
+链接和数据选项都在预览上方的「文件设置」里，点「保存」生效。只在确定程序和后续数据都可信时开启 JSON 更新。该模式会禁用 `onclick` 等行内事件属性。页面需自带脚本和样式。请勿在预览中输入敏感信息。
 
 ## License
 
