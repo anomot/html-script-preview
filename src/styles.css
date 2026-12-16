@@ -55,3 +55,12 @@
     background: var(--interactive-accent);
     justify-content: flex-end;
 }
+.html-script-toolbar .html-script-options,
+.html-script-toolbar .html-script-refresh {
+    font-size: var(--font-ui-small);
+    height: var(--input-height);
+    padding-inline: var(--size-4-2);
+}
+.html-script-toolbar button.html-script-switch:disabled {
+    opacity: 0.5;
+}

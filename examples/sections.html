@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Reading exercises</title>
+    <style>
+        body { max-width: 42rem; margin: auto; padding: 2rem; color: #22352f; background: #f8f6ed; font: 18px/1.6 system-ui; }
+        a { color: #126750; }
+        section { min-height: 105vh; }
+        h1, h2 { font-family: Georgia, serif; }
+        nav { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+    </style>
+</head>
+<body>
+    <section id="start">
+        <h1>Reading exercises</h1>
+        <nav>
+            <a href="#activity">Jump to activity</a>
+            <a href="Guide.md#Instructions">Open the guide</a>
+            <a href="https://example.com/">Example website</a>
+        </nav>
+        <p>Approve the scripts to try an exercise. The guide and website require separate permissions in File settings.</p>
+    </section>
+    <section id="activity">
+        <h2>Activity</h2>
+        <p id="prompt">Enable scripts to see the prompt.</p>
+        <a href="#start">Back to start</a>
+    </section>
+    <script type="application/json" id="exercise">{"prompt":"Pick a sentence and explain it in your own words."}</script>
+    <script>
+        const exercise = JSON.parse(document.getElementById("exercise").textContent);
+        document.getElementById("prompt").textContent = exercise.prompt;
+    </script>
+</body>
+</html>
