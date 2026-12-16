@@ -1,0 +1,57 @@
+.workspace-leaf-content .view-content.html-script-preview {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.html-script-preview .html-script-toolbar {
+    display: flex;
+    align-items: center;
+    gap: var(--size-4-2);
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--background-modifier-border);
+    padding: var(--size-4-2) var(--size-4-3);
+    font-size: var(--font-ui-small);
+}
+.html-script-toolbar .html-script-status {
+    flex: 1 1 12em;
+    color: var(--text-muted);
+}
+.html-script-toolbar .html-script-on {
+    color: var(--text-accent);
+}
+.html-script-preview > iframe {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    border: 0;
+    background: white;
+}
+.html-script-preview .html-script-error {
+    padding: var(--size-4-4);
+}
+.html-script-confirm .html-script-path {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    unicode-bidi: isolate;
+}
+.html-script-toolbar button.html-script-switch {
+    border-radius: 1em;
+    padding: 3px;
+    height: 22px;
+    width: 38px;
+    justify-content: flex-start;
+    background: var(--background-modifier-border-hover);
+    box-shadow: none;
+}
+.html-script-toolbar button.html-script-switch::after {
+    content: "";
+    background: var(--text-on-accent);
+    border-radius: 50%;
+    width: 16px;
+    height: 16px;
+}
+.html-script-toolbar button.html-script-switch[aria-checked="true"] {
+    background: var(--interactive-accent);
+    justify-content: flex-end;
+}

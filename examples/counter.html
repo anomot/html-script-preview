@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Counter</title>
+<style>
+  body { margin: 0; background: #f6f5ef; color: #173d35; font: 18px system-ui; }
+  main { margin: 12vh auto; max-width: 28rem; padding: 2rem; }
+  h1 { font: 500 3rem Georgia, serif; margin: 0; }
+  output { display: block; font: 500 6rem system-ui; font-variant-numeric: tabular-nums; }
+  button { background: #19634e; border: 0; border-radius: 8px; padding: .75rem 1.5rem; color: white; font: inherit; }
+</style>
+<main>
+  <h1>Local counter</h1>
+  <p id="status">Enable scripts in the preview to try the counter.</p>
+  <output>0</output>
+  <button disabled>Add one</button>
+</main>
+<script>
+  const button = document.querySelector("button");
+  const count = document.querySelector("output");
+  document.querySelector("#status").textContent = "Scripts are running in this preview.";
+  button.disabled = false;
+  button.addEventListener("click", () => { count.value = String(Number(count.value) + 1); });
+</script>
+</html>
