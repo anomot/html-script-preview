@@ -2,7 +2,11 @@
 
 Open a self-contained `.html` or `.htm` file in an Obsidian desktop tab. Scripts start off. Review the file and approve one version. You can follow section links without running scripts.
 
-[中文使用说明](#中文使用说明) · [Install](#install) · [1.1.0 release](https://github.com/anomot/html-script-preview/releases/tag/1.1.0)
+[中文使用说明](#中文使用说明) · [Install](#install) · [1.1.1 release](https://github.com/anomot/html-script-preview/releases/tag/1.1.1)
+
+## Fixed in 1.1.1
+
+A page can now build a note link after it loads. Enable scripts and **Open Markdown links**, then click the link yourself. The approved HTML must contain the full vault path, such as `Reading/Guide.md`, as a string value in an embedded `<script type="application/json">` block. The note must already exist. Generated links open the note without a heading. After a JSON-only update, review the data and save **File settings** again. HTTPS destinations still require an original HTML anchor.
 
 ## What's new in 1.1.0
 
@@ -55,7 +59,7 @@ If files are hidden, check **Files and links → Show all file types**. Only one
 - Approval is local to this device and vault. Obsidian's per-vault local storage holds SHA-256 digests of the full relative path and raw file bytes. The preview reads the bytes again at confirmation. It does not write to your HTML or put approvals in a synced plugin settings file.
 - By default, observed edits that change any bytes clear approval. Observed moves and deletions clear it as well. An identical replacement at the same path while the app is closed is indistinguishable from reopening the original.
 - The optional JSON rule compares the rest of the source byte for byte and restricts executable scripts by SHA-256 hashes. Use valid JSON in inline HTML script elements with a quoted `type="application/json"`. Encode a literal `<` as `\u003c`. Changes to markup or executable scripts require fresh approval. Inline event attributes such as `onclick` are disabled in this mode. Use event listeners and render data as text.
-- Both frames remain sandboxed with an opaque origin. The preview grants no file API or Obsidian API. A small navigation helper handles sections and native clicks on links. The plugin checks the original anchor destinations, file version and permissions before opening a tab. It never sends note contents or website responses back to the page.
+- Both frames remain sandboxed with an opaque origin. The preview grants no file API or Obsidian API. A small navigation helper handles sections and native clicks on links. The plugin checks the allowed destinations, file version and permissions before opening a tab. It never sends note contents or website responses back to the page.
 - **Network use** — Enabling HTTPS links lets the core Web viewer contact a site you choose by clicking a link. That site can receive the full destination URL and normal browser requests. Check destinations before clicking. The plugin has no backend, analytics, account, payment or file access outside your vault.
 - Browser restrictions are defense in depth. They cannot guarantee that arbitrary code is harmless or fully offline. Scripts can read what you type on the page, present misleading controls or exhaust resources. Keep secrets out of previews.
 
@@ -76,6 +80,10 @@ The build copies `src/plugin.js` and `src/styles.css` byte for byte to `main.js`
 在 Obsidian 桌面版中打开自包含的 HTML 或 HTM 文件。网页脚本默认关闭。查看源码、确认可信后，点击预览上方的「运行脚本」，再选「信任并启用」。关闭开关会撤销授权，并停止这个文件所有已打开标签页里的脚本。
 
 授权保存在本机，按库、完整路径和文件内容区分。默认情况下，改名、移动或内容变化后需要重新确认。从 1.0 升级会保留原来的脚本授权，新增权限全部默认关闭。
+
+### 1.1.1 修复动态笔记链接
+
+页面加载后生成的笔记链接也能用了。开启脚本和「打开同库笔记」后，亲自点击链接即可打开已有笔记。受信任的 HTML 必须在内嵌的 `<script type="application/json">` 中用字符串值列出完整库内路径，例如 `Reading/Guide.md`。动态链接不支持指定小节。仅更新 JSON 后，请核对数据并重新保存「文件设置」。HTTPS 链接仍需写在原始 HTML 的链接标签中。
 
 ### 1.1.0 新增功能
 

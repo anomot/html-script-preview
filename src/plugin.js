@@ -101,8 +101,20 @@ function decodeFragment(name) {
     }
 }
 
+function collectNotePaths(data, paths) {
+    const pending = [data];
+    while (pending.length) {
+        const value = pending.pop();
+        if (typeof value === "string" && /\.md$/i.test(value) && !value.includes("\ufffd")) {
+            paths.add(value);
+        } else if (value && typeof value === "object") {
+            for (const child of Object.values(value)) pending.push(child);
+        }
+    }
+}
+
 // Parse in a document with no browsing context. Nothing from the page is
-// inserted into the application. Only literal anchor attributes are eligible.
+// inserted into the application. Only validated JSON blocks can supply additional note paths.
 function inspectPage(html, doc) {
     const inert = doc.implementation.createHTMLDocument("");
     const range = inert.createRange();
@@ -110,19 +122,20 @@ function inspectPage(html, doc) {
     const tree = range.createContextualFragment(html);
     const links = new Set(Array.from(tree.querySelectorAll("a[href]"), element => element.getAttribute("href")));
     const result = { links, template: null, hashes: null };
-    if (!/application\/json/i.test(html) || /[\u0000\ufffd]/.test(html)) return result;
+    if (!/application\/json/i.test(html) || html.includes("\u0000")) return result;
 
     // A text match inside a comment, JS string or attribute is not a data block.
     // Check every candidate against the actual HTML parser using unique markers.
     const dataBlock = /(<script\b[^<>]*\stype\s*=\s*["']application\/json["'][^<>]*>)([^<]*)(<\/script\s*>)/gi;
     const parts = [];
     const markers = new Set();
+    const notePaths = new Set();
     let start = 0;
     let marked = "";
     for (const match of html.matchAll(dataBlock)) {
         const [, opening, data] = match;
         try {
-            JSON.parse(data);
+            collectNotePaths(JSON.parse(data), notePaths);
         } catch {
             return result;
         }
@@ -143,6 +156,9 @@ function inspectPage(html, doc) {
         }
     }
     if (markers.size) return result;
+    result.notePaths = notePaths;
+    // Only exact byte approvals may use paths when decoding could be lossy.
+    if (html.includes("\ufffd")) return result;
     result.hashes = Array.from(tree.querySelectorAll("script:not([src])"))
         .filter(script => script.getAttribute("type")?.toLowerCase() !== "application/json")
         .map(script => policyHash(script.textContent));
@@ -259,7 +275,7 @@ class FileOptions extends Modal {
             label("When paused, use Refresh to load the latest version.", "暂停后，可以点“刷新”载入最新内容。"));
         if (state.enabled && !state.pending) {
             option("notes", label("Open Markdown links", "打开同库笔记"),
-                label("Follow links in the original HTML to existing notes in this vault.", "允许原文链接在新标签页打开当前库已有的 Markdown 笔记。"));
+                label("Open existing notes linked in the HTML or listed by full vault path in embedded JSON.", "允许打开当前库已有的笔记。链接须写在 HTML 原文中，或在内嵌 JSON 中列出完整库内路径。"));
             option("web", label("Open HTTPS links in Web viewer", "在内置浏览器打开 HTTPS 链接"),
                 label("Clicking a link in this file will contact the linked website.", "点击文件原文中的链接时，内置浏览器会访问对应的网站。"));
             if (state.info.template) {
@@ -504,10 +520,11 @@ class HtmlPreview extends FileView {
     }
 
     async openLink(state, href) {
-        if (!state.enabled || state.pending || !state.info.links.has(href)) return;
-        const url = state.options.web && webTarget(href);
+        if (!state.enabled || state.pending) return;
+        const declared = state.info.links.has(href);
+        const url = declared && state.options.web && webTarget(href);
         const note = state.options.notes && noteTarget(href, state.path, this.app.vault.getName());
-        if (!url && !note) {
+        if (!url && (!note || (!declared && (note.subpath || !state.info.notePaths?.has(note.path))))) {
             new Notice(label("Link blocked. Check file settings and the destination.", "未打开链接，请检查文件设置和链接目标。"));
             return;
         }
@@ -518,6 +535,10 @@ class HtmlPreview extends FileView {
             const grant = this.plugin.grant(state.path);
             if (!grant || !this.plugin.matches(grant, page, state.info)) return;
             if (note && grant.notes) {
+                if (!declared && grant.version !== page.version) {
+                    new Notice(label("Review the updated data and save file settings again.", "数据已更新，请核对后重新保存文件设置。"));
+                    return;
+                }
                 const target = this.app.vault.getFileByPath(note.path);
                 if (target?.extension.toLowerCase() !== "md") {
                     new Notice(label("Note not found.", "未找到这篇笔记。"));

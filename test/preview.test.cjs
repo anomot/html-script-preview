@@ -53,7 +53,7 @@ function setup() {
         return view;
     }
     return { plugin, events, storage, open, previewDocument: sandbox.previewDocument,
-        noteTarget: sandbox.noteTarget, webTarget: sandbox.webTarget };
+        inspectPage: sandbox.inspectPage, noteTarget: sandbox.noteTarget, webTarget: sandbox.webTarget };
 }
 
 test("approval requires matching raw bytes and the full path", async () => {
@@ -243,4 +243,62 @@ test("static anchors resolve inside srcdoc with every script disabled", () => {
     assert.match(doc, /script-src 'none'/);
     assert.match(doc, /frame-src 'none'/);
     assert.doesNotMatch(doc, /allow-scripts|allow-same-origin|MessageChannel/);
+});
+
+test("generated links require a full JSON note path and exact approval", async () => {
+    const { plugin, open } = setup();
+    const path = "Reading/第一课 1.md";
+    const file = { path: "page.html", html: '<script type="application/json">[{"item":"' + path + '"}]</script>' };
+    const view = await open(file);
+    const { version } = await plugin.readPage(file);
+    const opened = [];
+    plugin.app.vault.getName = () => "Books";
+    plugin.app.vault.getFileByPath = name => name === path ? { path, extension: "md" } : null;
+    plugin.app.workspace.getLeaf = () => ({
+        openFile: target => opened.push(target.path),
+        setViewState: () => opened.push("web")
+    });
+    plugin.remember(file.path, { version, notes: true, web: true });
+    await view.refresh(file);
+    const state = view.current;
+    state.info = { links: new Set(), notePaths: new Set([path, "Missing.md"]), template: "same" };
+    const href = "obsidian://open?vault=Books&file=" + encodeURIComponent(path);
+    await view.openLink(state, href);
+    assert.deepEqual(opened, [path]);
+    for (const blocked of [href.replace("Books", "Other"), href + "#Other", "Missing.md", "https://example.org/"]) {
+        await view.openLink(state, blocked);
+    }
+    state.info.notePaths.clear();
+    await view.openLink(state, href);
+    state.info.notePaths.add(path);
+    plugin.remember(file.path, { version: "earlier", notes: true, template: "same" });
+    await view.openLink(state, href);
+    plugin.remember(file.path, { version, notes: false });
+    await view.openLink(state, href);
+    plugin.remember(file.path, { version, notes: true });
+    file.html += "changed";
+    await view.openLink(state, href);
+    assert.deepEqual(opened, [path]);
+});
+
+test("unrelated replacement characters preserve exact paths but prevent template trust", () => {
+    const { inspectPage } = setup();
+    const range = {
+        selectNodeContents() {},
+        createContextualFragment(html) {
+            const script = {
+                namespaceURI: "http://www.w3.org/1999/xhtml",
+                getAttribute: () => "application/json",
+                hasAttribute: () => false,
+                textContent: html.slice(html.indexOf(">") + 1, html.lastIndexOf("<"))
+            };
+            return { querySelectorAll: selector => selector === "script" ? [script] : [] };
+        }
+    };
+    const doc = { implementation: { createHTMLDocument: () => ({ createRange: () => range }) } };
+    const html = '<script type="application/json">[{"path":"Reading/Guide.md","bad":"\ufffd.md","Key.md":"text"}]</script>';
+    const info = inspectPage(html, doc);
+    assert.deepEqual([...info.notePaths], ["Reading/Guide.md"]);
+    assert.equal(info.template, null);
+    assert.equal(inspectPage(html.replace("[", "[invalid"), doc).notePaths, undefined);
 });
